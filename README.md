@@ -88,6 +88,10 @@ hold_frames = 3
 - 68점 랜드마크 모델은 상업적 이용이 제한된다 ([NOTICE](NOTICE) 참고).
 - 공격 테스트 계획과 결과: [docs/attack-test-plan.md](docs/attack-test-plan.md)
 
+## 기여하기
+
+브랜치·커밋·PR 규칙과 로컬 개발 방법은 [CONTRIBUTING.md](CONTRIBUTING.md) 참고.
+
 ## 라이선스
 
 - 원본 Howdy 및 이 저장소의 코드: MIT License ([LICENSE](LICENSE), Copyright (c) 2018 boltgolt)
