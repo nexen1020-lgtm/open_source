@@ -74,11 +74,11 @@ def _is_action(expression, values, neutral):
 	if expression == "left_wink":
 		closed = values["left_ear"]
 		open_eye = values["right_ear"]
-		return closed < min(0.20, neutral["left_ear"] * 0.72) and open_eye > max(0.16, neutral["right_ear"] * 0.55) and open_eye - closed > 0.035
+		return closed < min(0.20, neutral["left_ear"] * 0.72) and open_eye > max(0.16, neutral["right_ear"] * 0.55) and open_eye - closed > 0.025
 	if expression == "right_wink":
 		closed = values["right_ear"]
 		open_eye = values["left_ear"]
-		return closed < min(0.20, neutral["right_ear"] * 0.72) and open_eye > max(0.16, neutral["left_ear"] * 0.55) and open_eye - closed > 0.035
+		return closed < min(0.20, neutral["right_ear"] * 0.72) and open_eye > max(0.16, neutral["left_ear"] * 0.55) and open_eye - closed > 0.025
 	if expression == "mouth_open":
 		return values["mar"] > 0.50
 	if expression == "smile":
