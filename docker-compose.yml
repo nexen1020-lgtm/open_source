@@ -1,0 +1,22 @@
+services:
+  challenge:
+    build: .
+    devices:
+      - "${HOWDY_CAMERA_DEVICE:-/dev/video0}:${HOWDY_CAMERA_DEVICE:-/dev/video0}:rw"
+    environment:
+      HOWDY_CAMERA_DEVICE: "${HOWDY_CAMERA_DEVICE:-/dev/video0}"
+      CHALLENGE_N: "${CHALLENGE_N:-2}"
+      CHALLENGE_TIMEOUT: "${CHALLENGE_TIMEOUT:-5.0}"
+      CHALLENGE_HOLD: "${CHALLENGE_HOLD:-3}"
+    command:
+      - python3
+      - src/challenge.py
+      - --device
+      - "${HOWDY_CAMERA_DEVICE:-/dev/video0}"
+      - --n
+      - "${CHALLENGE_N:-2}"
+      - --timeout
+      - "${CHALLENGE_TIMEOUT:-5.0}"
+      - --hold
+      - "${CHALLENGE_HOLD:-3}"
+    init: true

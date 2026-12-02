@@ -71,6 +71,32 @@ If nothing went wrong we should be able to run sudo by just showing your face. O
 
 If you're curious you can run `sudo howdy config` to open the central config file and see the options Howdy has to offer. On most systems this will open the nano editor, where you have to press `ctrl`+`x` to save your changes.
 
+## Expression challenge development container
+
+The Docker setup in this branch runs the standalone randomized expression challenge against a Linux camera device. It is a development/demo container; PAM is not installed or changed inside the container.
+
+```sh
+docker compose up --build
+```
+
+The default camera path is `/dev/video0`. Override it with `HOWDY_CAMERA_DEVICE` and adjust the challenge using `CHALLENGE_N`, `CHALLENGE_TIMEOUT`, or `CHALLENGE_HOLD`. The container passes through only the selected video device and does not use `privileged` mode. On WSL 2, a USB camera must first be attached to WSL; the camera may not be available to Windows while attached.
+
+`src/challenge.py` exposes `run(cap, n=2, timeout=5.0, hold=3) -> bool`. It measures eye aspect ratio (EAR), mouth aspect ratio (MAR), and smile-to-face width using dlib's 68-point facial landmarks. It first collects 10 neutral frames, then randomly selects `n` unique challenges from left wink, right wink, mouth open, and smile. Each action must remain above its threshold for `hold` consecutive frames before its timeout.
+
+The Docker image installs dlib and downloads the 68-point model. The model was trained using iBUG 300-W data; its dataset terms exclude commercial use. Review the upstream notice before redistributing the model or using it commercially: https://dlib.net/face_landmark_detection_ex.cpp.html. The challenge is a classroom prototype and can be fooled by replayed video; it is not a complete liveness or security guarantee.
+
+To use the challenge in Howdy's face-authentication flow, enable it in the installed `config.ini`:
+
+```ini
+[challenge]
+enabled = true
+n = 2
+timeout = 5.0
+hold = 3
+```
+
+The challenge runs after a face match and before Howdy returns success when enabled. Keep a working password path available while trying PAM changes.
+
 ## CLI
 
 The installer adds a `howdy` command to manage face models for the current user. Use `howdy --help` or `man howdy` to list the available options.

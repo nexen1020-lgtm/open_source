@@ -18,6 +18,7 @@ import dlib
 import cv2
 import datetime
 import snapshot
+import challenge
 import numpy as np
 import _thread as thread
 from recorders.video_capture import VideoCapture
@@ -115,6 +116,10 @@ video_certainty = config.getfloat("video", "certainty", fallback=3.5) / 10
 end_report = config.getboolean("debug", "end_report", fallback=False)
 capture_failed = config.getboolean("snapshots", "capture_failed", fallback=False)
 capture_successful = config.getboolean("snapshots", "capture_successful", fallback=False)
+challenge_enabled = config.getboolean("challenge", "enabled", fallback=False)
+challenge_n = config.getint("challenge", "n", fallback=2)
+challenge_timeout = config.getfloat("challenge", "timeout", fallback=5.0)
+challenge_hold = config.getint("challenge", "hold", fallback=3)
 
 # Save the time needed to start the script
 timings["in"] = time.time() - timings["st"]
@@ -277,6 +282,14 @@ while True:
 				print("Certainty of winning frame: %.3f" % (match * 10, ))
 
 				print("Winning model: %d (\"%s\")" % (match_index, models[match_index]["label"]))
+
+			# Run the optional expression challenge before approving authentication.
+			if challenge_enabled:
+				if not challenge.run(video_capture, n=challenge_n, timeout=challenge_timeout, hold=challenge_hold):
+					print("Expression challenge failed")
+					if capture_failed:
+						make_snapshot("FAILED")
+					sys.exit(12)
 
 			# Make snapshot if enabled
 			if capture_successful:
