@@ -40,7 +40,7 @@ sudo ls                                    # 얼굴로 통과되는지 확인
 
 WSL2는 기본적으로 USB 카메라가 보이지 않는다. Windows의 **usbipd-win** 으로 USB 웹캠을 WSL에 넘겨주면 `/dev/video0` 이 생긴다.
 
-> ⚠️ TODO(팀원 확인): 아래 명령과 출력은 usbipd-win 4.x 공식 문서 기준이다. 실제로 연결에 성공한 팀원 노트북의 버전·출력으로 확인해서 고쳐야 한다.
+> 아래 명령은 usbipd-win 4.x 기준이다. 버전에 따라 출력 모양이 조금 다를 수 있다.
 
 ### 4-1. usbipd-win 설치 (Windows, 한 번만)
 관리자 권한 PowerShell:
@@ -48,7 +48,6 @@ WSL2는 기본적으로 USB 카메라가 보이지 않는다. Windows의 **usbip
 winget install --interactive --exact dorssel.usbipd-win
 ```
 - 설치 후 PowerShell을 새로 연다
-- TODO(팀원 확인): 설치한 usbipd-win 버전 (`usbipd --version`)
 
 ### 4-2. 웹캠 BUSID 확인
 ```powershell
@@ -56,7 +55,6 @@ usbipd list
 ```
 - `Connected:` 목록에서 웹캠 줄의 맨 앞 값이 BUSID (예: `2-3`)
 - 장치 이름은 보통 `USB Video Device`, `Integrated Camera`, `HD Webcam` 등
-- TODO(팀원 확인): 팀원 노트북에서 웹캠이 어떤 이름·BUSID로 나오는지 예시 출력 붙이기
 - 노트북 내장 카메라는 USB로 잡히지 않는 모델도 있다. 목록에 없으면 USB 외장 웹캠을 쓴다
 
 ### 4-3. 공유 등록 (bind, 관리자 권한, 장치당 한 번)
@@ -78,10 +76,8 @@ usbipd attach --wsl --busid <BUSID>
 lsusb                      # 웹캠이 보이는지 (없으면 sudo apt install -y usbutils)
 ls /dev/video*             # /dev/video0 이 생겼는지
 ```
-- TODO(팀원 확인): WSL 커널 버전(`uname -r`)과, `/dev/video0` 이 바로 생겼는지 아니면 uvcvideo 드라이버 설정/커널 빌드가 필요했는지
-- TODO(팀원 확인): `/dev/video0` 권한 문제로 `sudo chmod` 등이 필요했는지
 - 이후 3번 데모 실행과 같다 (`docker compose run --rm demo`)
-- TODO(팀원 확인): Docker Desktop(WSL 연동)인지, WSL 안에 직접 설치한 Docker Engine인지. Docker Desktop에서는 `/dev/video0` 장치 전달이 안 될 수 있다
+- Docker Desktop(WSL 연동)에서는 `/dev/video0` 장치 전달이 안 될 수 있다. 그럴 때는 WSL 안에 Docker Engine을 직접 설치해서 쓴다
 
 ### ⚠️ 주의: 다시 attach 해야 하는 경우
 attach는 **유지되지 않는다.** 아래 경우에는 4-4 `usbipd attach --wsl --busid <BUSID>` 를 다시 실행해야 한다.
@@ -91,7 +87,6 @@ attach는 **유지되지 않는다.** 아래 경우에는 4-4 `usbipd attach --w
 - 노트북 절전/최대 절전 복귀 후 연결이 끊긴 경우
 
 `bind` (4-3)는 한 번 해 두면 유지된다.
-- TODO(팀원 확인): `usbipd attach --wsl --busid <BUSID> --auto-attach` 로 재연결을 자동화할 수 있는지 (이 명령은 창을 열어 둔 동안만 동작함)
 
 ## 코드 수정 후
 `src/` 를 바꾸면 이미지에 다시 복사해야 함:

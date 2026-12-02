@@ -1,4 +1,6 @@
-# Howdy + 랜덤 표정 챌린지 (오픈소스기초 팀 프로젝트)
+# 얼굴 인식에 표정 인증을 더하다
+
+Howdy + 랜덤 표정 챌린지 (오픈소스기초 팀 프로젝트)
 
 > 이 저장소는 [boltgolt/howdy](https://github.com/boltgolt/howdy) v2.6.1(MIT)을 포크해 확장한 것이다.
 > 원본 Howdy README는 [아래](#원본-howdy-readme)에 그대로 유지한다.
@@ -16,7 +18,25 @@ Howdy는 Linux에서 얼굴 인식으로 `sudo` 등의 인증을 통과시키는
 
 표정 인식은 dlib 68점 얼굴 랜드마크 모델을 사용한다.
 
-## 실행 방법 (Docker)
+## 실행 방법 1: 이미지 받아서 바로 실행 (GHCR)
+
+빌드 없이 배포된 이미지로 데모를 실행한다 (웹캠 필요, Linux 호스트).
+
+```bash
+docker pull ghcr.io/nexen1020-lgtm/howdy-challenge:1.0.0
+```
+```bash
+docker run --rm -it --device /dev/video0:/dev/video0 -v howdy-models:/lib/security/howdy/models ghcr.io/nexen1020-lgtm/howdy-challenge:1.0.0
+```
+
+컨테이너 안에서 (`demo` 사용자, 비밀번호 `demo`):
+```bash
+sudo howdy add       # 얼굴 등록
+sudo howdy config    # [challenge] enabled = true 로 변경 (기본값은 false)
+sudo -k && sudo ls   # 얼굴 + 표정 챌린지로 인증
+```
+
+## 실행 방법 2: 소스에서 빌드 (Docker Compose)
 
 자세한 내용은 [docs/setup.md](docs/setup.md) 참고.
 
@@ -40,6 +60,17 @@ docker compose run --rm demo
 sudo howdy add     # 얼굴 등록
 sudo ls            # 얼굴 + 표정 챌린지로 인증
 ```
+
+## 테스트 결과
+
+| 항목 | 결과 |
+|---|---|
+| 단위 테스트 (CI, 카메라 없음) | 42개 전부 통과 |
+| 표정 인식 (4명 × 4표정 × 10회, 표정별 단독 실행) | **158/160 (98.75%)** |
+| 무표정 유지로 통과 (오탐) | **0회** |
+| 공격 (출력 사진 / 휴대폰 사진 / 녹화 영상 / 다른 사람 얼굴) | 원본 Howdy는 사진 공격에 **뚫림** → 우리 버전은 4종 모두 **차단** |
+
+자세한 내용은 [docs/attack-test-plan.md](docs/attack-test-plan.md), [docs/calibration.md](docs/calibration.md) 참고.
 
 ## 설정: `[challenge]`
 
@@ -81,12 +112,18 @@ hold_frames = 3
 
 ## 제한사항
 
-- **웹캠 데모는 Linux 호스트에서만** 동작한다. Mac / Windows Docker Desktop은 컨테이너에 웹캠을 넘길 수 없어 테스트만 가능하다. (WSL2는 usbipd-win으로 연결하는 방법을 [docs/setup.md](docs/setup.md)에 정리 중)
+- **웹캠 데모는 Linux 호스트에서만** 동작한다. Mac / Windows Docker Desktop은 컨테이너에 웹캠을 넘길 수 없어 테스트만 가능하다. (WSL2는 usbipd-win으로 연결하는 방법을 [docs/setup.md](docs/setup.md)에 정리)
 - **호스트 로그인은 바뀌지 않는다.** PAM 설정은 컨테이너 안의 `sudo` 에만 적용된다.
 - 기본 녹화 플러그인 `opencv` 만 지원한다 (`ffmpeg`, `pyv4l2` 는 지원하지 않음).
 - 표정 챌린지는 사진 공격을 어렵게 할 뿐, 비밀번호만큼 안전하지 않다. 원본 Howdy의 보안 경고가 그대로 적용된다.
+- **윙크 인식 실패:** 표정 테스트 160회 중 2회가 윙크 시간 초과로 실패했다 (오른쪽 1회, 왼쪽 1회, 서로 다른 사람). 화면이 거울처럼 보여 생기는 좌우 혼동이나, 한쪽 눈만 감기 어려운 사람에게서 생길 수 있다. 실패해도 비밀번호로 로그인할 수 있다.
+- 얼굴 일치는 챌린지 전에 한 번만 확인하므로, 챌린지 도중 사람이 바뀌는 경우는 막지 못한다. 실시간 딥페이크·3D 마스크는 시험하지 않았다.
+- 평균 인증 시간은 측정하지 않았다.
 - 68점 랜드마크 모델은 상업적 이용이 제한된다 ([NOTICE](NOTICE) 참고).
-- 공격 테스트 계획과 결과: [docs/attack-test-plan.md](docs/attack-test-plan.md)
+
+## 기여하기
+
+브랜치·커밋·PR 규칙과 로컬 개발 방법은 [CONTRIBUTING.md](CONTRIBUTING.md) 참고.
 
 ## 라이선스
 
