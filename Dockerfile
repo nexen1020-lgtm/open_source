@@ -36,6 +36,10 @@ RUN mkdir -p /lib/security/howdy/dlib-data \
 
 # 4) 우리 코드 복사 → Howdy 설치 경로
 COPY src/ /lib/security/howdy/
+RUN sed -i \
+    -e 's|^device_path = none$|device_path = /dev/video0|' \
+    -e 's|^force_mjpeg = false$|force_mjpeg = true|' \
+    /lib/security/howdy/config.ini
 COPY tools/ /opt/howdy-tools/
 
 # 5) 설정 + CLI + PAM 연결
