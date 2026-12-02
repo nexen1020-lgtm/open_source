@@ -112,9 +112,11 @@ class VideoCapture:
 
 		else:
 			# Start video capture on the IR camera through OpenCV
-			self.internal = cv2.VideoCapture(
-				self.config.get("video", "device_path")
-			)
+			device_path = self.config.get("video", "device_path")
+			if device_path.startswith("/dev/video") and device_path[10:].isdigit():
+				self.internal = cv2.VideoCapture(int(device_path[10:]), cv2.CAP_V4L2)
+			else:
+				self.internal = cv2.VideoCapture(device_path)
 
 		# Force MJPEG decoding if true
 		if self.config.getboolean("video", "force_mjpeg", fallback=False):
